@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Ah Yinhh ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Plus+Jakarta+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --accent: #7209b7;
+        }
+
+        body {
+            background-color: #050102;
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .cursive {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .btn-glow {
+            box-shadow: 0 0 20px rgba(255, 77, 109, 0.3);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 0 40px rgba(255, 77, 109, 0.6);
+            transform: scale(1.05);
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        /* Floating Blobs */
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            z-index: -1;
+            animation: float 20s infinite alternate ease-in-out;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(100px, 100px) scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="blob w-[600px] h-[600px] bg-[#ff4d6d] -top-24 -left-24"></div>
+    <div class="blob w-[500px] h-[500px] bg-[#7209b7] -bottom-24 -right-24" style="animation-delay: -5s;"></div>
+
+    <main class="min-h-screen flex items-center justify-center p-6">
+        
+        <div id="main-card" class="glass-card max-w-lg w-full rounded-[3rem] p-12 text-center relative z-10 transition-all duration-700">
+            <header>
+                <span class="text-pink-500 font-semibold tracking-widest uppercase text-xs">A Lifetime Together</span>
+                <h1 class="cursive text-6xl md:text-7xl text-white mt-4 mb-12 bg-gradient-to-b from-white to-pink-200 bg-clip-text text-transparent">
+                    Will you marry me, Ah Yinhh?
+                </h1>
+            </header>
+
+            <div class="flex flex-col gap-6 items-center relative" id="button-container">
+                <button id="yesBtn" class="btn-glow w-72 py-5 bg-gradient-to-r from-[#ff4d6d] to-[#ff8fa3] text-white rounded-full font-bold text-lg tracking-wide z-50">
+                    Yes, Forever! ❤️
+                </button>
+
+                <button id="noBtn" class="w-72 py-4 bg-white/5 border border-white/10 text-white/60 rounded-full font-medium hover:bg-white/10 transition-all">
+                    No = Yes 😚
+                </button>
+
+                <button id="laterBtn" class="w-72 py-4 bg-transparent text-white/20 rounded-full font-medium text-sm cursor-pointer transition-all duration-300">
+                    Later ⏳
+                </button>
+            </div>
+        </div>
+
+        <div id="success-screen" class="hidden fixed inset-0 z-[100] bg-black/90 flex flex-col items-center justify-center text-center p-6">
+            <h2 class="cursive text-8xl text-[#ff4d6d] mb-4 drop-shadow-2xl">I Love You!</h2>
+            <p class="text-white/60 text-xl font-light max-w-md">You've just made me the luckiest person in the universe. Forever starts now.</p>
+            <div class="mt-12 text-4xl">💍 ✨ ❤️</div>
+        </div>
+    </main>
+
+    <div class="fixed bottom-10 right-10 flex gap-4 z-50">
+        <button id="musicToggle" class="w-14 h-14 rounded-full bg-white/5 border border-white/10 backdrop-blur-md flex items-center justify-center text-white text-xl hover:bg-white/20 transition-all">
+            🎵
+        </button>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="https://www.chosic.com/wp-content/uploads/2021/07/Rainy-Day-Emotional-Piano-Music.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const laterBtn = document.getElementById('laterBtn');
+        const mainCard = document.getElementById('main-card');
+        const successScreen = document.getElementById('success-screen');
+        const musicToggle = document.getElementById('musicToggle');
+        const music = document.getElementById('bgMusic');
+
+        let yesScale = 1;
+
+        // "Later" button evasive logic
+        laterBtn.addEventListener('mouseover', () => {
+            const x = Math.random() * (window.innerWidth - 200);
+            const y = Math.random() * (window.innerHeight - 100);
+            
+            laterBtn.style.position = 'fixed';
+            laterBtn.style.left = `${x}px`;
+            laterBtn.style.top = `${y}px`;
+            laterBtn.style.zIndex = '1000';
+            
+            // Increase the "Yes" button size
+            yesScale += 0.2;
+            yesBtn.style.transform = `scale(${yesScale})`;
+        });
+
+        // Click actions
+        const triggerSuccess = () => {
+            mainCard.style.opacity = '0';
+            mainCard.style.transform = 'scale(0.9)';
+            
+            setTimeout(() => {
+                mainCard.classList.add('hidden');
+                successScreen.classList.remove('hidden');
+                successScreen.style.display = 'flex';
+                
+                // Fancy Confetti Burst
+                const duration = 15 * 1000;
+                const animationEnd = Date.now() + duration;
+                const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+                const randomInRange = (min, max) => Math.random() * (max - min) + min;
+
+                const interval = setInterval(function() {
+                    const timeLeft = animationEnd - Date.now();
+                    if (timeLeft <= 0) return clearInterval(interval);
+
+                    const particleCount = 50 * (timeLeft / duration);
+                    confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } });
+                    confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } });
+                }, 250);
+            }, 500);
+        };
+
+        yesBtn.addEventListener('click', triggerSuccess);
+        noBtn.addEventListener('click', triggerSuccess);
+
+        // Music Control
+        musicToggle.addEventListener('click', () => {
+            if (music.paused) {
+                music.play();
+                musicToggle.innerHTML = '⏸️';
+                musicToggle.classList.add('border-pink-500/50');
+            } else {
+                music.pause();
+                musicToggle.innerHTML = '🎵';
+                musicToggle.classList.remove('border-pink-500/50');
+            }
+        });
+    </script>
+</body>
+</html>
